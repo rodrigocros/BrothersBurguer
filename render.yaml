@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: brothers-burguer-api
+    env: node
+    buildCommand: npm install
+    startCommand: node src/index.js
+    healthCheckPath: /order/list
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        fromDatabase:
+          name: brothers-burguer-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: brothers-burguer-db
+          property: port
+      - key: DB_USER
+        fromDatabase:
+          name: brothers-burguer-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: brothers-burguer-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: brothers-burguer-db
+          property: database
+      - key: DATABASE_URL
+        fromDatabase:
+          name: brothers-burguer-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1h
+
+databases:
+  - name: brothers-burguer-db
+    databaseName: brothers_burguer
+    user: brothers_user

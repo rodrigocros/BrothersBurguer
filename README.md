@@ -1,6 +1,10 @@
 # BrothersBurguer API
 
+[![CI](https://github.com/rodrigocros/BrothersBurguer/actions/workflows/ci.yml/badge.svg)](https://github.com/rodrigocros/BrothersBurguer/actions/workflows/ci.yml)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/rodrigocros/BrothersBurguer)
+
 Uma API RESTful em Node.js com Express e PostgreSQL para gerenciar pedidos de hambúrguer.
+
 
 ## Principais Tecnologias
 - **Node.js** com **Express**
@@ -85,6 +89,25 @@ curl -X PUT http://localhost:3000/order/v10089015vdb \
 ## Documentação (Swagger)
 `http://localhost:3000/api-docs`
 
+## Deploy na Render
+
+O projeto inclui um `render.yaml` (Blueprint) que configura automaticamente o Web Service e o banco de dados PostgreSQL na Render.
+
+### Passos para o deploy
+
+1. Faça um fork ou use o botão **Deploy to Render** no topo do README.
+2. Conecte seu repositório GitHub ao Render.
+3. A Render detecta o `render.yaml` e provisiona automaticamente:
+   - 🟢 **Web Service** — API Node.js
+   - 🐘 **PostgreSQL** — banco de dados gerenciado
+4. As variáveis de ambiente do banco são injetadas automaticamente.
+5. O `JWT_SECRET` é gerado automaticamente pela Render.
+6. Na inicialização, o servidor cria as tabelas automaticamente via `src/database/migrate.js`.
+
+### CI/CD com GitHub Actions
+
+O arquivo `.github/workflows/ci.yml` executa um **syntax check** em todo push e pull request. O deploy na Render é feito automaticamente a cada push na `main`.
+
 ## Estrutura de Pastas
 ```
 src/
@@ -99,8 +122,13 @@ src/
 ├── services/
 │   └── orderService.js     # Regras de negócio e mapeamento
 ├── database/
-│   └── connection.js       # Conexão PostgreSQL
+│   ├── connection.js       # Conexão PostgreSQL
+│   └── migrate.js          # Executa init.sql na inicialização
 └── swagger.json            # Spec OpenAPI 3.0
-docker-compose.yml          # Configuração do Postgres
-init.sql                    # Script de criação das tabelas
+render.yaml                 # Blueprint para deploy na Render
+docker-compose.yml          # Configuração do Postgres local
+init.sql                    # DDL das tabelas
+.env.example                # Variáveis de ambiente necessárias
+.github/workflows/ci.yml   # Pipeline de CI (GitHub Actions)
 ```
+
