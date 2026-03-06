@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "BrothersBurguer API",
-    "description": "API simples para gerenciar os pedidos de hambúrguer.",
-    "version": "1.0.0"
+    "description": "API simples para gerenciar os pedidos de hambúrguer. O endpoint PUT /order requer autenticação JWT — use POST /auth/login para obter o token e clique em **Authorize 🔒** para usá-lo.",
+    "version": "1.1.0"
   },
   "servers": [
     {
@@ -12,8 +12,48 @@
     }
   ],
   "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Realiza login e retorna o token JWT",
+        "description": "Use as credenciais de demonstração: **username: admin** / **password: admin123**. Copie o token retornado e clique em **Authorize 🔒** no topo da página.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login realizado com sucesso. Copie o token JWT retornado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "username ou password ausente"
+          },
+          "401": {
+            "description": "Credenciais inválidas"
+          }
+        }
+      }
+    },
     "/order": {
       "post": {
+        "tags": [
+          "Pedidos"
+        ],
         "summary": "Cria um novo pedido",
         "description": "Recebe os dados do pedido e transforma para inserir no banco.",
         "requestBody": {
@@ -37,13 +77,20 @@
               }
             }
           },
-          "400": { "description": "Dados de entrada incorretos" },
-          "500": { "description": "Erro Interno do Servidor" }
+          "400": {
+            "description": "Dados de entrada incorretos"
+          },
+          "500": {
+            "description": "Erro Interno do Servidor"
+          }
         }
       }
     },
     "/order/list": {
       "get": {
+        "tags": [
+          "Pedidos"
+        ],
         "summary": "Lista todos os pedidos",
         "responses": {
           "200": {
@@ -59,19 +106,26 @@
               }
             }
           },
-          "500": { "description": "Erro Interno do Servidor" }
+          "500": {
+            "description": "Erro Interno do Servidor"
+          }
         }
       }
     },
     "/order/{numeroPedido}": {
       "get": {
+        "tags": [
+          "Pedidos"
+        ],
         "summary": "Busca pedido específico",
         "parameters": [
           {
             "name": "numeroPedido",
             "in": "path",
             "required": true,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -85,18 +139,33 @@
               }
             }
           },
-          "404": { "description": "Pedido não encontrado" },
-          "500": { "description": "Erro Interno do Servidor" }
+          "404": {
+            "description": "Pedido não encontrado"
+          },
+          "500": {
+            "description": "Erro Interno do Servidor"
+          }
         }
       },
       "put": {
-        "summary": "Atualiza um pedido",
+        "tags": [
+          "Pedidos"
+        ],
+        "summary": "Atualiza um pedido 🔒 (requer JWT)",
+        "description": "**Requer autenticação JWT.** Faça login em `POST /auth/login`, copie o token e clique em **Authorize 🔒** antes de executar.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "numeroPedido",
             "in": "path",
             "required": true,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -120,31 +189,85 @@
               }
             }
           },
-          "400": { "description": "Dados de entrada incorretos" },
-          "404": { "description": "Pedido não encontrado" },
-          "500": { "description": "Erro Interno do Servidor" }
+          "400": {
+            "description": "Dados de entrada incorretos"
+          },
+          "401": {
+            "description": "Token JWT ausente ou inválido"
+          },
+          "404": {
+            "description": "Pedido não encontrado"
+          },
+          "500": {
+            "description": "Erro Interno do Servidor"
+          }
         }
       },
       "delete": {
+        "tags": [
+          "Pedidos"
+        ],
         "summary": "Deleta um pedido",
         "parameters": [
           {
             "name": "numeroPedido",
             "in": "path",
             "required": true,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
-          "200": { "description": "Pedido excluído com sucesso" },
-          "404": { "description": "Pedido não encontrado" },
-          "500": { "description": "Erro Interno do Servidor" }
+          "200": {
+            "description": "Pedido excluído com sucesso"
+          },
+          "404": {
+            "description": "Pedido não encontrado"
+          },
+          "500": {
+            "description": "Erro Interno do Servidor"
+          }
         }
       }
     }
   },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Insira o token JWT obtido no endpoint POST /auth/login"
+      }
+    },
     "schemas": {
+      "LoginPayload": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "admin"
+          },
+          "password": {
+            "type": "string",
+            "example": "admin123"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          }
+        }
+      },
       "OrderPayload": {
         "type": "object",
         "properties": {
@@ -165,9 +288,18 @@
             "items": {
               "type": "object",
               "properties": {
-                "idItem": { "type": "string", "example": "2434" },
-                "quantidadeItem": { "type": "integer", "example": 1 },
-                "valorItem": { "type": "integer", "example": 1000 }
+                "idItem": {
+                  "type": "string",
+                  "example": "2434"
+                },
+                "quantidadeItem": {
+                  "type": "integer",
+                  "example": 1
+                },
+                "valorItem": {
+                  "type": "integer",
+                  "example": 1000
+                }
               }
             }
           }
@@ -176,17 +308,36 @@
       "OrderDB": {
         "type": "object",
         "properties": {
-          "orderId": { "type": "string", "example": "v10089016vdb" },
-          "value": { "type": "integer", "example": 10000 },
-          "creationDate": { "type": "string", "format": "date-time", "example": "2023-07-19T12:24:11.529Z" },
+          "orderId": {
+            "type": "string",
+            "example": "v10089016vdb"
+          },
+          "value": {
+            "type": "integer",
+            "example": 10000
+          },
+          "creationDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2023-07-19T12:24:11.529Z"
+          },
           "items": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "productId": { "type": "integer", "example": 2434 },
-                "quantity": { "type": "integer", "example": 1 },
-                "price": { "type": "integer", "example": 1000 }
+                "productId": {
+                  "type": "integer",
+                  "example": 2434
+                },
+                "quantity": {
+                  "type": "integer",
+                  "example": 1
+                },
+                "price": {
+                  "type": "integer",
+                  "example": 1000
+                }
               }
             }
           }

@@ -107,3 +107,40 @@ Tabelas normalizadas e relacionais para persistência.
 
 ## 7. Documentação
 A aplicação implementará o **Swagger (OpenAPI)**. Será servido um swagger-ui num formato estático pelo Node (usualmente acessível em `/api-docs`), onde os consumidores da API podem observar esquemas, fazer requests interativos e entender a transformação das chaves exigidas no body (no idioma nativo do front-end) e os tipos de respostas esperados.
+
+## 8. Autenticação JWT
+
+### Estratégia
+A API adota **JSON Web Tokens (JWT)** com o algoritmo padrão HS256. O token é gerado no servidor usando a lib `jsonwebtoken` e assinado com a chave `JWT_SECRET` definida no `.env`.
+
+### Endpoint de Login
+`POST /auth/login` — público, sem autenticação.
+
+**Request body:**
+```json
+{ "username": "admin", "password": "admin123" }
+```
+**Response:**
+```json
+{ "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." }
+```
+
+### Proteção de Rotas
+Apenas o `PUT /order/:numeroPedido` é protegido pelo middleware `authMiddleware.js`. O middleware extrai o token do header HTTP:
+```
+Authorization: Bearer <token>
+```
+Retorna `401 Unauthorized` se o token estiver ausente, inválido ou expirado.
+
+### Uso no Swagger UI
+1. Executar `POST /auth/login` no Swagger e copiar o token retornado.
+2. Clicar em **Authorize 🔒** (canto superior direito).
+3. Colar o token no campo `bearerAuth`.
+4. Executar qualquer requisição `PUT /order/{numeroPedido}` com autenticação.
+
+### Configuração (.env)
+```
+JWT_SECRET=brothers_burguer_super_secret_key_2024
+JWT_EXPIRES_IN=1h
+```
+
