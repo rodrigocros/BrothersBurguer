@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS "Orders" (
+  "orderId" VARCHAR PRIMARY KEY,
+  "value" INTEGER NOT NULL,
+  "creationDate" TIMESTAMP NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "Items" (
+  "id" SERIAL PRIMARY KEY,
+  "orderId" VARCHAR NOT NULL,
+  "productId" INTEGER NOT NULL,
+  "quantity" INTEGER NOT NULL,
+  "price" INTEGER NOT NULL,
+  FOREIGN KEY ("orderId") REFERENCES "Orders" ("orderId") ON DELETE CASCADE
+);
